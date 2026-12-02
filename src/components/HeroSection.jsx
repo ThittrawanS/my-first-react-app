@@ -4,16 +4,21 @@ const authorImage =
 function HeroSection() {
   return (
     <section className="px-4 pb-16 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-6xl items-center gap-8 rounded-2xl bg-paper px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[1.15fr_0.85fr_1fr] lg:gap-10 lg:px-12 lg:py-14">
-        <div>
-          <h1 className="font-['Source_Serif_4',Georgia,serif] text-4xl leading-tight font-semibold text-ink sm:text-5xl">
-            Stay Informed,
+      <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-2xl bg-paper px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-[1.45fr_0.8fr_1fr] lg:gap-8 lg:px-10 lg:py-16">
+        <div className="text-right">
+          <h1 className="text-4xl leading-[1.2] font-bold text-ink sm:text-[3.25rem] sm:leading-[1.18]">
+            Stay
+            <br />
+            Informed,
             <br />
             Stay Inspired
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            Discover a World of Knowledge at Your Fingertips. Your Daily Dose
-            of Inspiration and Information.
+          <p className="mt-8 text-sm leading-6 text-muted sm:text-[15px] sm:leading-7">
+            <span className="block">Discover a World of Knowledge at Your</span>
+            <span className="block">
+              Fingertips. Your Daily Dose of Inspiration
+            </span>
+            <span className="block">and Information.</span>
           </p>
         </div>
 
