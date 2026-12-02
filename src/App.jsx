@@ -1,8 +1,12 @@
+import HeroSection from "./components/HeroSection"
+import NavBar from "./components/NavBar"
+
 function App() {
   return (
-    <section>
-      <h1>My First React App on Vite</h1>
-    </section>
+    <div className="min-h-screen bg-white font-[Poppins,sans-serif] text-ink">
+      <NavBar />
+      <HeroSection />
+    </div>
   )
 }
 
