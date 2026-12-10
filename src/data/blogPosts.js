@@ -1,8 +1,7 @@
 export const blogPosts = [
   {
     id: 1,
-    image:
-      "https://res.cloudinary.com/dcbpjtd1r/image/upload/v1728449771/my-blog-post/e739huvlalbfz9eynysc.jpg",
+    image: "/articles/cat-behavior.jpg",
     category: "Cat",
     title:
       "Understanding Cat Behavior: Why Your Feline Friend Acts the Way They Do",
