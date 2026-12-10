@@ -13,52 +13,55 @@ export const blogPosts = [
   {
     id: 2,
     image: "/articles/fascinating-cats.jpg",
+    imagePosition: "center 32%",
     category: "Cat",
     title: "The Fascinating World of Cats: Why We Love Our Furry Friends",
     description:
-      "Cats, with their mix of independence and affection, have charmed humans for centuries. Discover what makes these playful companions so easy to love.",
+      "Cats have captivated human hearts for thousands of years. Whether lounging in a sunny spot or playing, they bring a unique companionship to daily life.",
     author: "Thompson P.",
     date: "11 September 2024",
   },
   {
     id: 3,
     image: "/articles/finding-motivation.jpg",
-    category: "Inspiration",
+    category: "Cat",
     title:
       "Finding Motivation: How to Stay Inspired Through Life's Challenges",
     description:
-      "Some days the next step is hard to see. This piece looks at simple ways to stay inspired when life gets heavy, and how a small goal can get you moving again.",
+      "This article explores strategies to maintain motivation when faced with personal or professional challenges, from setting small goals to building habits that keep you moving.",
     author: "Thompson P.",
     date: "11 September 2024",
   },
   {
     id: 4,
     image: "/articles/cat-purr.jpg",
+    imagePosition: "center bottom",
     category: "Cat",
     title:
       "The Science of the Cat's Purr: How It Benefits Cats and Humans Alike",
     description:
-      "A cat's purr is more than a sign of comfort. The soft rumble can calm the cat and the person beside them, and researchers are still learning why that sound feels so healing.",
+      "Discover the fascinating science behind the cat's purr, including its potential healing properties for both cats and humans. Learn how this unique sound can calm the body and mind.",
     author: "Thompson P.",
     date: "11 September 2024",
   },
   {
     id: 5,
     image: "/articles/whatever-it-takes.jpg",
-    category: "General",
-    title: "Whatever It Takes",
+    category: "Cat",
+    title: "Unlocking Creativity: Simple Habits to Spark Inspiration Daily",
     description:
-      "A framed reminder on a quiet wall: keep going, even when the path ahead is not clear yet.",
+      "Discover practical ways to nurture creativity in your everyday life. Whether it's through journaling, routine, or a simple reminder, small habits can spark new ideas.",
     author: "Thompson P.",
     date: "11 September 2024",
   },
   {
     id: 6,
     image: "/articles/cat-and-dog.jpg",
-    category: "General",
-    title: "When a Cat and a Dog Share a Home",
+    imagePosition: "center 28%",
+    category: "Cat",
+    title: "Top 10 Health Tips to Keep Your Cat Happy and Healthy",
     description:
-      "An orange-and-white cat and a happy dog, side by side outdoors. Living together takes patience, and it can turn into real friendship.",
+      "This guide offers essential tips on keeping your cat in peak health. Covering topics like proper nutrition, exercise, and regular checkups, it helps you care for your feline friend.",
     author: "Thompson P.",
     date: "11 September 2024",
   },
