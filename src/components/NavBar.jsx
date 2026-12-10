@@ -1,3 +1,5 @@
+import { Menu } from "lucide-react"
+
 export function NavBar() {
   return (
     <header className="bg-white">
@@ -5,7 +7,14 @@ export function NavBar() {
         <a href="/" className="text-2xl font-medium tracking-tight text-ink">
           hh.
         </a>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          aria-label="Open menu"
+          className="text-ink lg:hidden"
+        >
+          <Menu className="size-7" />
+        </button>
+        <div className="hidden items-center gap-2 sm:gap-3 lg:flex">
           <button
             type="button"
             className="rounded-full border border-stone px-4 py-2 text-sm font-medium text-ink sm:px-6"

@@ -8,8 +8,8 @@ const contacts = [
 
 export function Footer() {
   return (
-    <footer className="px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-2xl bg-paper px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="px-4 pb-8 sm:px-6 lg:px-8 lg:py-10">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 rounded-b-2xl bg-paper px-6 py-6 lg:flex-row lg:items-center lg:justify-between lg:rounded-2xl lg:py-5">
         <div className="flex items-center gap-4">
           <p className="text-sm text-stone">Get in touch</p>
           <div className="flex items-center gap-2">
@@ -25,7 +25,7 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <a href="/" className="text-sm text-stone">
+        <a href="/" className="text-sm text-stone underline lg:no-underline">
           Home page
         </a>
       </div>

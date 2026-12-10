@@ -10,15 +10,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+// สถานการณ์ที่ 2: รายการ Category ที่เอาไปเรนเดอร์ทั้งปุ่ม Desktop และ Select ของ Mobile
 const categories = ["Highlight", "Cat", "Inspiration", "General"]
 
 function ArticleSection() {
   return (
-    <section className="px-4 pb-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl rounded-2xl bg-paper px-5 py-8 sm:px-8">
+    <section className="px-4 pt-0 pb-0 sm:px-6 lg:px-8 lg:pb-4">
+      <div className="mx-auto max-w-7xl rounded-t-none rounded-b-none bg-paper px-5 pt-2 pb-6 sm:px-8 lg:rounded-2xl lg:py-8">
         <h2 className="text-xl font-semibold text-ink">Latest articles</h2>
 
         <div className="mt-6 hidden items-center justify-between gap-4 rounded-xl bg-[#EFEEEB] px-4 py-3 lg:flex">
+          {/* Todo 1: ปุ่ม Category บน Desktop เรนเดอร์จาก categories ด้วย Array.map() */}
+          {/* ยังไม่ใช้ state ปุ่ม Highlight ถูกเน้นไว้ตายตัวตามหน้าตา UI */}
           <div className="flex items-center gap-1">
             {categories.map((category) => (
               <button
@@ -60,6 +63,7 @@ function ArticleSection() {
                 <SelectValue placeholder="Highlight" />
               </SelectTrigger>
               <SelectContent>
+                {/* Todo 2: SelectItem บน Mobile เรนเดอร์จาก categories ด้วย Array.map() */}
                 {categories.map((category) => (
                   <SelectItem key={category} value={category}>
                     {category}
@@ -70,57 +74,25 @@ function ArticleSection() {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
-          <BlogCard
-            image={blogPosts[0].image}
-            category={blogPosts[0].category}
-            title={blogPosts[0].title}
-            description={blogPosts[0].description}
-            author={blogPosts[0].author}
-            date={blogPosts[0].date}
-          />
-          <BlogCard
-            image={blogPosts[1].image}
-            category={blogPosts[1].category}
-            title={blogPosts[1].title}
-            description={blogPosts[1].description}
-            author={blogPosts[1].author}
-            date={blogPosts[1].date}
-          />
-          <BlogCard
-            image={blogPosts[2].image}
-            category={blogPosts[2].category}
-            title={blogPosts[2].title}
-            description={blogPosts[2].description}
-            author={blogPosts[2].author}
-            date={blogPosts[2].date}
-          />
-          <BlogCard
-            image={blogPosts[3].image}
-            imagePosition="center bottom"
-            category={blogPosts[3].category}
-            title={blogPosts[3].title}
-            description={blogPosts[3].description}
-            author={blogPosts[3].author}
-            date={blogPosts[3].date}
-          />
-          <BlogCard
-            image={blogPosts[4].image}
-            category={blogPosts[4].category}
-            title={blogPosts[4].title}
-            description={blogPosts[4].description}
-            author={blogPosts[4].author}
-            date={blogPosts[4].date}
-          />
-          <BlogCard
-            image={blogPosts[5].image}
-            category={blogPosts[5].category}
-            title={blogPosts[5].title}
-            description={blogPosts[5].description}
-            author={blogPosts[5].author}
-            date={blogPosts[5].date}
-          />
+        {/* สถานการณ์ที่ 1: การ์ดบทความเรนเดอร์จาก blogPosts ด้วย Array.map() */}
+        <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2 lg:mt-8">
+          {blogPosts.map((post) => (
+            <BlogCard
+              key={post.id}
+              image={post.image}
+              imagePosition={post.imagePosition}
+              category={post.category}
+              title={post.title}
+              description={post.description}
+              author={post.author}
+              date={post.date}
+            />
+          ))}
         </div>
+
+        <a href="#articles" className="mt-8 block text-center text-sm font-medium text-ink underline lg:hidden">
+          View more
+        </a>
       </div>
     </section>
   )
