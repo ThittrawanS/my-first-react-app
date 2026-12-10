@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { BlogCard } from "./BlogCard"
@@ -14,28 +15,41 @@ import {
 const categories = ["Highlight", "Cat", "Inspiration", "General"]
 
 function ArticleSection() {
+  // React state: หมวดที่เลือกตอนเปิดเว็บครั้งแรกต้องเป็น Highlight
+  const [category, setCategory] = useState("Highlight")
+
+  // อัปเดต state ทั้งจากปุ่ม Desktop และจาก Select บน Mobile
+  function handleCategoryChange(value) {
+    setCategory(value)
+  }
+
   return (
     <section className="px-4 pt-0 pb-0 sm:px-6 lg:px-8 lg:pb-4">
       <div className="mx-auto max-w-7xl rounded-t-none rounded-b-none bg-paper px-5 pt-2 pb-6 sm:px-8 lg:rounded-2xl lg:py-8">
         <h2 className="text-xl font-semibold text-ink">Latest articles</h2>
 
         <div className="mt-6 hidden items-center justify-between gap-4 rounded-xl bg-[#EFEEEB] px-4 py-3 lg:flex">
-          {/* Todo 1: ปุ่ม Category บน Desktop เรนเดอร์จาก categories ด้วย Array.map() */}
-          {/* ยังไม่ใช้ state ปุ่ม Highlight ถูกเน้นไว้ตายตัวตามหน้าตา UI */}
+          {/* ปุ่ม Category บน Desktop: สีตาม state หมวดที่เลือกกดไม่ได้ */}
           <div className="flex items-center gap-1">
-            {categories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                className={
-                  category === "Highlight"
-                    ? "rounded-lg bg-[#E4E2DE] px-4 py-2 text-sm font-medium text-ink"
-                    : "rounded-lg px-4 py-2 text-sm text-ink"
-                }
-              >
-                {category}
-              </button>
-            ))}
+            {categories.map((item) => {
+              const isSelected = item === category
+
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  disabled={isSelected}
+                  onClick={() => handleCategoryChange(item)}
+                  className={
+                    isSelected
+                      ? "rounded-lg bg-[#D6D3CE] px-4 py-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-100"
+                      : "rounded-lg px-4 py-2 text-sm text-ink hover:bg-[#E4E2DE]"
+                  }
+                >
+                  {item}
+                </button>
+              )
+            })}
           </div>
           <div className="relative w-72">
             <Input
@@ -58,15 +72,15 @@ function ArticleSection() {
           </div>
           <div className="space-y-2">
             <p className="text-lg text-stone">Category</p>
-            <Select defaultValue="Highlight">
+            <Select value={category} onValueChange={handleCategoryChange}>
               <SelectTrigger className="h-12 w-full rounded-xl bg-white px-4">
                 <SelectValue placeholder="Highlight" />
               </SelectTrigger>
               <SelectContent>
                 {/* Todo 2: SelectItem บน Mobile เรนเดอร์จาก categories ด้วย Array.map() */}
-                {categories.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
+                {categories.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {item}
                   </SelectItem>
                 ))}
               </SelectContent>
