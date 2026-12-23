@@ -22,27 +22,29 @@ export function NavBar() {
             <Menu className="size-7" />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="flex w-72 flex-col gap-3 p-4">
-            <DropdownMenuItem className="justify-center rounded-full border border-ink px-4 py-3 text-sm font-medium text-ink focus:bg-white">
-              Log in
+            <DropdownMenuItem asChild className="justify-center rounded-full border border-ink px-4 py-3 text-sm font-medium text-ink focus:bg-white">
+              <Link to="/login">Log in</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem className="justify-center rounded-full bg-ink px-4 py-3 text-sm font-medium text-white focus:bg-ink focus:text-white">
-              Sign up
+            <DropdownMenuItem asChild className="justify-center rounded-full bg-ink px-4 py-3 text-sm font-medium text-white focus:bg-ink focus:text-white">
+              <Link to="/signup">Sign up</Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="hidden items-center gap-2 sm:gap-3 lg:flex">
-          <button
-            type="button"
+          {/* กดแล้วไปหน้าเข้าสู่ระบบ */}
+          <Link
+            to="/login"
             className="rounded-full border border-stone px-4 py-2 text-sm font-medium text-ink sm:px-6"
           >
             Log in
-          </button>
-          <button
-            type="button"
+          </Link>
+          {/* กดแล้วไปหน้าสมัครสมาชิก */}
+          <Link
+            to="/signup"
             className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-white sm:px-6"
           >
             Sign up
-          </button>
+          </Link>
         </div>
       </nav>
     </header>
