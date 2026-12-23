@@ -1,6 +1,15 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 import { Toaster } from "@/components/ui/sonner"
 import { RequireAuth } from "@/components/RequireAuth"
+import { RequireAdmin } from "@/components/RequireAdmin"
+import AdminArticleFormPage from "./page/AdminArticleFormPage"
+import AdminArticlesPage from "./page/AdminArticlesPage"
+import AdminCategoriesPage from "./page/AdminCategoriesPage"
+import AdminCategoryFormPage from "./page/AdminCategoryFormPage"
+import AdminLoginPage from "./page/AdminLoginPage"
+import AdminNotificationsPage from "./page/AdminNotificationsPage"
+import AdminProfilePage from "./page/AdminProfilePage"
+import AdminResetPasswordPage from "./page/AdminResetPasswordPage"
 import HomePage from "./page/HomePage"
 import LoginPage from "./page/LoginPage"
 import NotFoundPage from "./page/NotFoundPage"
@@ -35,6 +44,106 @@ function App() {
             <RequireAuth>
               <ResetPasswordPage />
             </RequireAuth>
+          }
+        />
+        {/* หน้า Admin ต้อง login แอดมินก่อน ยกเว้นหน้า login */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin" element={<Navigate to="/admin/article-management" replace />} />
+        {/* path ชุดนี้ให้ตรงกับหน้า Admin ใน GitHub */}
+        <Route
+          path="/admin/article-management"
+          element={
+            <RequireAdmin>
+              <AdminArticlesPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/article-management/create"
+          element={
+            <RequireAdmin>
+              <AdminArticleFormPage />
+            </RequireAdmin>
+          }
+        />
+        {/* :postId คือรหัสบทความที่กำลังแก้ไข */}
+        <Route
+          path="/admin/article-management/edit/:postId"
+          element={
+            <RequireAdmin>
+              <AdminArticleFormPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/category-management"
+          element={
+            <RequireAdmin>
+              <AdminCategoriesPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/category-management/create"
+          element={
+            <RequireAdmin>
+              <AdminCategoryFormPage />
+            </RequireAdmin>
+          }
+        />
+        {/* :categoryId คือรหัสหมวดหมู่ที่กำลังแก้ไข */}
+        <Route
+          path="/admin/category-management/edit/:categoryId"
+          element={
+            <RequireAdmin>
+              <AdminCategoryFormPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/profile"
+          element={
+            <RequireAdmin>
+              <AdminProfilePage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/notification"
+          element={
+            <RequireAdmin>
+              <AdminNotificationsPage />
+            </RequireAdmin>
+          }
+        />
+        {/* path เดิมยังเปิดได้ โดยพาไป path ใหม่ */}
+        <Route path="/admin/articles" element={<Navigate to="/admin/article-management" replace />} />
+        <Route path="/admin/articles/create" element={<Navigate to="/admin/article-management/create" replace />} />
+        <Route
+          path="/admin/articles/:articleId/edit"
+          element={
+            <RequireAdmin>
+              <AdminArticleFormPage />
+            </RequireAdmin>
+          }
+        />
+        <Route path="/admin/categories" element={<Navigate to="/admin/category-management" replace />} />
+        <Route path="/admin/categories/create" element={<Navigate to="/admin/category-management/create" replace />} />
+        <Route
+          path="/admin/categories/:categoryId/edit"
+          element={
+            <RequireAdmin>
+              <AdminCategoryFormPage />
+            </RequireAdmin>
+          }
+        />
+        <Route path="/admin/notifications" element={<Navigate to="/admin/notification" replace />} />
+        <Route
+          path="/admin/reset-password"
+          element={
+            <RequireAdmin>
+              <AdminResetPasswordPage />
+            </RequireAdmin>
           }
         />
         {/* ถ้าไม่ตรงกับ route ด้านบน ให้ไปหน้า Not Found */}

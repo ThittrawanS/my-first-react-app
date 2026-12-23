@@ -1,6 +1,8 @@
 const USERS_KEY = "blogUsers"
 const SESSION_KEY = "blogUser"
+const ADMIN_SESSION_KEY = "blogAdmin"
 const AUTH_EVENT = "blog-auth-change"
+const ADMIN_EMAIL = "admin@gmail.com"
 
 // แจ้งหน้าอื่นว่าสถานะเข้าสู่ระบบเปลี่ยนแล้ว
 function notifyAuthChange() {
@@ -85,4 +87,80 @@ export function updateCurrentUser(updates) {
 export function subscribeAuth(callback) {
   window.addEventListener(AUTH_EVENT, callback)
   return () => window.removeEventListener(AUTH_EVENT, callback)
+}
+
+// สร้างบัญชีแอดมินตัวอย่าง ถ้ายังไม่มีในเครื่อง
+export function ensureAdminUser() {
+  if (findUserByEmail(ADMIN_EMAIL)) {
+    return
+  }
+
+  saveUser({
+    name: "Thompson P.",
+    username: "thompson",
+    email: ADMIN_EMAIL,
+    password: "password123",
+    bio: "I am a pet enthusiast and freelance writer who specializes in animal behavior and care.",
+    profileImage: "",
+    role: "admin",
+  })
+}
+
+// อ่านแอดมินที่เข้าสู่ระบบอยู่
+export function getAdminUser() {
+  ensureAdminUser()
+  const savedSession = localStorage.getItem(ADMIN_SESSION_KEY)
+  if (!savedSession) {
+    return null
+  }
+
+  const session = JSON.parse(savedSession)
+  const user = findUserByEmail(session.email)
+  return user?.role === "admin" ? user : null
+}
+
+// เข้าสู่ระบบฝั่ง Admin
+export function loginAdmin(email, password) {
+  ensureAdminUser()
+  const user = findUserByEmail(email)
+
+  if (!user || user.password !== password || user.role !== "admin") {
+    return null
+  }
+
+  localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ email: user.email }))
+  notifyAuthChange()
+  return user
+}
+
+// ออกจากระบบฝั่ง Admin
+export function logoutAdmin() {
+  localStorage.removeItem(ADMIN_SESSION_KEY)
+  notifyAuthChange()
+}
+
+// อัปเดตโปรไฟล์หรือรหัสผ่านของแอดมิน
+export function updateAdminUser(updates) {
+  const currentUser = getAdminUser()
+  if (!currentUser) {
+    return null
+  }
+
+  const users = getUsers().map((user) =>
+    user.email.toLowerCase() === currentUser.email.toLowerCase()
+      ? { ...user, ...updates }
+      : user
+  )
+
+  localStorage.setItem(USERS_KEY, JSON.stringify(users))
+
+  if (updates.email) {
+    localStorage.setItem(
+      ADMIN_SESSION_KEY,
+      JSON.stringify({ email: updates.email })
+    )
+  }
+
+  notifyAuthChange()
+  return getAdminUser()
 }
