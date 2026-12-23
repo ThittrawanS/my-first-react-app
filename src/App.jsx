@@ -1,8 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom"
 import { Toaster } from "@/components/ui/sonner"
+import { RequireAuth } from "@/components/RequireAuth"
 import HomePage from "./page/HomePage"
 import LoginPage from "./page/LoginPage"
 import NotFoundPage from "./page/NotFoundPage"
+import ProfilePage from "./page/ProfilePage"
+import ResetPasswordPage from "./page/ResetPasswordPage"
 import SignUpPage from "./page/SignUpPage"
 import ViewPostPage from "./page/ViewPostPage"
 
@@ -17,6 +20,23 @@ function App() {
         {/* หน้าสมัครสมาชิกและเข้าสู่ระบบ */}
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/login" element={<LoginPage />} />
+        {/* หน้าสมาชิก ต้องเข้าสู่ระบบก่อน */}
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <ProfilePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <RequireAuth>
+              <ResetPasswordPage />
+            </RequireAuth>
+          }
+        />
         {/* ถ้าไม่ตรงกับ route ด้านบน ให้ไปหน้า Not Found */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

@@ -59,6 +59,8 @@ function SignUpPage() {
       username: username.trim(),
       email: email.trim(),
       password,
+      bio: "",
+      profileImage: "",
     })
     setIsSuccess(true)
   }
