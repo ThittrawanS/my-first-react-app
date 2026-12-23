@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import axios from "axios"
 import { LoaderCircle, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { formatPostDate } from "@/lib/formatPostDate"
 import { BlogCard } from "./BlogCard"
 import {
   Select,
@@ -13,16 +14,6 @@ import {
 
 // รายการหมวดที่ใช้ทั้งปุ่ม Desktop และ Select ของ Mobile
 const categories = ["Highlight", "Cat", "Inspiration", "General"]
-
-// แปลงวันที่จาก API เช่น 2024-08-21T00:00:00.000Z เป็น 21 August 2024
-function formatPostDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  })
-}
 
 function ArticleSection() {
   // หมวดที่เลือก ตอนเปิดเว็บเริ่มที่ Highlight ซึ่งหมายถึงทุกหมวด
@@ -157,6 +148,7 @@ function ArticleSection() {
             {posts.map((post) => (
               <BlogCard
                 key={post.id}
+                id={post.id}
                 image={post.image}
                 category={post.category}
                 title={post.title}
