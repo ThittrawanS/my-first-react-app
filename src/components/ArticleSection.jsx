@@ -1,8 +1,8 @@
-import { useState } from "react"
-import { Search } from "lucide-react"
+import { useEffect, useState } from "react"
+import axios from "axios"
+import { LoaderCircle, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { BlogCard } from "./BlogCard"
-import { blogPosts } from "../data/blogPosts"
 import {
   Select,
   SelectContent,
@@ -11,16 +11,81 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-// สถานการณ์ที่ 2: รายการ Category ที่เอาไปเรนเดอร์ทั้งปุ่ม Desktop และ Select ของ Mobile
+// รายการหมวดที่ใช้ทั้งปุ่ม Desktop และ Select ของ Mobile
 const categories = ["Highlight", "Cat", "Inspiration", "General"]
 
-function ArticleSection() {
-  // React state: หมวดที่เลือกตอนเปิดเว็บครั้งแรกต้องเป็น Highlight
-  const [category, setCategory] = useState("Highlight")
+// แปลงวันที่จาก API เช่น 2024-08-21T00:00:00.000Z เป็น 21 August 2024
+function formatPostDate(isoDate) {
+  return new Date(isoDate).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+}
 
-  // อัปเดต state ทั้งจากปุ่ม Desktop และจาก Select บน Mobile
+function ArticleSection() {
+  // หมวดที่เลือก ตอนเปิดเว็บเริ่มที่ Highlight ซึ่งหมายถึงทุกหมวด
+  const [category, setCategory] = useState("Highlight")
+  // บทความที่ดึงมาจาก Server เก็บไว้เพื่อแสดงและต่อท้ายตอนกด View more
+  const [posts, setPosts] = useState([])
+  const [page, setPage] = useState(1)
+  // true คือยังมีหน้าถัดไปให้โหลด
+  const [hasMore, setHasMore] = useState(true)
+  // true ตอนกำลังรอ Server
+  const [isLoading, setIsLoading] = useState(false)
+
+  // ดึงบทความจาก API ตามหน้าและหมวดที่เลือก
+  async function fetchPosts() {
+    setIsLoading(true)
+
+    try {
+      // Highlight ไม่ส่งชื่อหมวด เพื่อให้ Server คืนทุกหมวด
+      const categoryParam = category === "Highlight" ? "" : category
+
+      const response = await axios.get(
+        "https://blog-post-project-api.vercel.app/posts",
+        {
+          params: {
+            page,
+            limit: 6,
+            category: categoryParam,
+          },
+        }
+      )
+
+      // หน้า 1 แทนที่รายการเดิม หน้าถัดไปต่อท้ายของเดิม
+      setPosts((prevPosts) =>
+        page === 1
+          ? response.data.posts
+          : [...prevPosts, ...response.data.posts]
+      )
+
+      // ถึงหน้าสุดท้ายแล้วให้ซ่อนปุ่ม View more
+      setHasMore(response.data.currentPage < response.data.totalPages)
+    } catch (error) {
+      console.error("Error fetching posts:", error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // โหลดใหม่ทุกครั้งที่หน้าหรือหมวดเปลี่ยน
+  useEffect(() => {
+    fetchPosts()
+  }, [page, category])
+
+  // เปลี่ยนหมวดแล้วเริ่มนับหน้าใหม่ และล้างบทความชุดเก่า
   function handleCategoryChange(value) {
     setCategory(value)
+    setPosts([])
+    setPage(1)
+    setHasMore(true)
+  }
+
+  // กด View more แล้วขอหน้าถัดไป บทความใหม่จะถูกต่อท้าย
+  function handleLoadMore() {
+    setPage((prevPage) => prevPage + 1)
   }
 
   return (
@@ -29,7 +94,6 @@ function ArticleSection() {
         <h2 className="text-xl font-semibold text-ink">Latest articles</h2>
 
         <div className="mt-6 hidden items-center justify-between gap-4 rounded-xl bg-[#EFEEEB] px-4 py-3 lg:flex">
-          {/* ปุ่ม Category บน Desktop: สีตาม state หมวดที่เลือกกดไม่ได้ */}
           <div className="flex items-center gap-1">
             {categories.map((item) => {
               const isSelected = item === category
@@ -77,7 +141,6 @@ function ArticleSection() {
                 <SelectValue placeholder="Highlight" />
               </SelectTrigger>
               <SelectContent>
-                {/* Todo 2: SelectItem บน Mobile เรนเดอร์จาก categories ด้วย Array.map() */}
                 {categories.map((item) => (
                   <SelectItem key={item} value={item}>
                     {item}
@@ -88,25 +151,43 @@ function ArticleSection() {
           </div>
         </div>
 
-        {/* สถานการณ์ที่ 1: การ์ดบทความเรนเดอร์จาก blogPosts ด้วย Array.map() */}
-        <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2 lg:mt-8">
-          {blogPosts.map((post) => (
-            <BlogCard
-              key={post.id}
-              image={post.image}
-              imagePosition={post.imagePosition}
-              category={post.category}
-              title={post.title}
-              description={post.description}
-              author={post.author}
-              date={post.date}
-            />
-          ))}
-        </div>
+        {/* มีบทความแล้วให้แสดงการ์ดต่อ แม้กำลังโหลดหน้าถัดไป */}
+        {posts.length > 0 && (
+          <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2 lg:mt-8">
+            {posts.map((post) => (
+              <BlogCard
+                key={post.id}
+                image={post.image}
+                category={post.category}
+                title={post.title}
+                description={post.description}
+                author={post.author}
+                date={formatPostDate(post.date)}
+              />
+            ))}
+          </div>
+        )}
 
-        <a href="#articles" className="mt-8 block text-center text-sm font-medium text-ink underline lg:hidden">
-          View more
-        </a>
+        {/* กำลังรอ Server ให้โชว์ spinner ทั้งตอนเปิดเว็บและตอนกด View more */}
+        {isLoading && (
+          <div className="mt-10 flex flex-col items-center gap-2 text-stone">
+            <LoaderCircle className="size-8 animate-spin" />
+            <p className="text-sm">Loading...</p>
+          </div>
+        )}
+
+        {/* ยังมีหน้าถัดไป และไม่ได้กำลังโหลด ถึงจะโชว์ปุ่ม View more */}
+        {hasMore && posts.length > 0 && !isLoading && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={handleLoadMore}
+              className="text-sm font-medium text-ink underline"
+            >
+              View more
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )
