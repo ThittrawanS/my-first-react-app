@@ -1,4 +1,5 @@
 import { Github, Linkedin, Mail } from "lucide-react"
+import { Link } from "react-router-dom"
 
 const contacts = [
   { label: "LinkedIn", href: "https://www.linkedin.com", icon: Linkedin },
@@ -25,9 +26,9 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <a href="/" className="text-sm text-stone underline lg:no-underline">
+        <Link to="/" className="text-sm text-stone underline lg:no-underline">
           Home page
-        </a>
+        </Link>
       </div>
     </footer>
   )

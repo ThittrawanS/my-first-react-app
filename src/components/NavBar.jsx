@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react"
+import { Link } from "react-router-dom"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,9 +11,9 @@ export function NavBar() {
   return (
     <header className="bg-white">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-        <a href="/" className="text-2xl font-medium tracking-tight text-ink">
+        <Link to="/" className="text-2xl font-medium tracking-tight text-ink">
           hh.
-        </a>
+        </Link>
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="Open menu"

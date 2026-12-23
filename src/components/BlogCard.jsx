@@ -1,36 +1,42 @@
+import { Link } from "react-router-dom"
+import { getPostImagePosition } from "@/lib/getPostImagePosition"
+
 const authorImage =
   "https://res.cloudinary.com/dcbpjtd1r/image/upload/v1728449784/my-blog-post/xgfy0xnvyemkklcqodkg.jpg"
 
 export function BlogCard({
+  id,
   image,
   category,
   title,
   description,
   author,
   date,
-  imagePosition = "center",
 }) {
+  // กดรูปหรือชื่อบทความแล้วไปหน้าอ่านบทความตาม id
+  const postPath = `/post/${id}`
+
   return (
     <div className="flex flex-col gap-3 lg:gap-4">
-      <a href="#" className="block">
+      <Link to={postPath} className="block">
         <img
           className="aspect-[343/212] w-full rounded-[16px] object-cover"
-          style={{ objectPosition: imagePosition }}
+          style={{ objectPosition: getPostImagePosition(image) }}
           src={image}
           alt={title}
         />
-      </a>
+      </Link>
       <div className="flex flex-col">
         <div className="flex">
           <span className="mb-2 rounded-full bg-[#E5F4D8] px-3 py-1 text-xs font-semibold text-green-700">
             {category}
           </span>
         </div>
-        <a href="#">
+        <Link to={postPath}>
           <h2 className="mb-2 line-clamp-3 text-start text-lg leading-snug font-bold text-ink lg:line-clamp-2 lg:text-xl">
             {title}
           </h2>
-        </a>
+        </Link>
         <p className="mb-3 line-clamp-2 flex-grow text-sm leading-6 text-stone lg:mb-4 lg:line-clamp-3">
           {description}
         </p>
