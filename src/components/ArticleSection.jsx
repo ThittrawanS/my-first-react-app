@@ -43,7 +43,9 @@ function SearchField({
       {/* แสดงชื่อบทความที่ใกล้เคียง ตอนกำลังพิมพ์ในช่องค้นหา */}
       {showSuggestions && value.trim() && (
         <ul className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-[#EFEEEB] bg-white py-2 shadow-lg">
-          {suggestions.length > 0 ? (
+          {!suggestionsReady ? (
+            <li className="px-4 py-2 text-sm text-stone">Searching...</li>
+          ) : suggestions.length > 0 ? (
             suggestions.map((post) => (
               <li key={post.id}>
                 <button
@@ -55,10 +57,8 @@ function SearchField({
                 </button>
               </li>
             ))
-          ) : suggestionsReady ? (
-            <li className="px-4 py-2 text-sm text-stone">No results found</li>
           ) : (
-            <li className="px-4 py-2 text-sm text-stone">Searching...</li>
+            <li className="px-4 py-2 text-sm text-stone">No results found</li>
           )}
         </ul>
       )}
@@ -73,6 +73,8 @@ function ArticleSection() {
   // คำที่พิมพ์ในช่องค้นหา และคำที่ยืนยันแล้วตอนกด Enter
   const [searchInput, setSearchInput] = useState("")
   const [keyword, setKeyword] = useState("")
+  // ใช้ตอนกดค้นหาซ้ำด้วยคำเดิม เพื่อให้โหลดใหม่ได้
+  const [searchTick, setSearchTick] = useState(0)
   const [suggestions, setSuggestions] = useState([])
   const [suggestionsReady, setSuggestionsReady] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -120,10 +122,10 @@ function ArticleSection() {
     }
   }
 
-  // โหลดใหม่ทุกครั้งที่หน้า หมวด หรือคำค้นหาเปลี่ยน
+  // โหลดใหม่ทุกครั้งที่หน้า หมวด คำค้นหา หรือการกดค้นหาเปลี่ยน
   useEffect(() => {
     fetchPosts()
-  }, [page, category, keyword])
+  }, [page, category, keyword, searchTick])
 
   // พิมพ์ในช่องค้นหาแล้วดึงชื่อบทความที่ตรงกับคำนั้นมาโชว์ในรายการแนะนำ
   useEffect(() => {
@@ -165,11 +167,15 @@ function ArticleSection() {
     setPosts([])
     setPage(1)
     setHasMore(true)
+    // โชว์ Loading ทันที กันข้อความ No results found โผล่ก่อนข้อมูลมา
+    setIsLoading(true)
   }
 
   function handleSearchChange(event) {
     setSearchInput(event.target.value)
     setShowSuggestions(true)
+    // ยังไม่รู้ผลค้นหา ให้ขึ้น Searching... แทน No results found
+    setSuggestionsReady(false)
   }
 
   // กด Enter แล้วค้นหาบทความจาก Title, Description หรือเนื้อหา
@@ -183,6 +189,9 @@ function ArticleSection() {
     setPage(1)
     setHasMore(true)
     setShowSuggestions(false)
+    // โชว์ Loading ทันที กันข้อความ No results found โผล่ก่อนข้อมูลมา
+    setIsLoading(true)
+    setSearchTick((tick) => tick + 1)
   }
 
   function handleSelectSuggestion(postId) {
