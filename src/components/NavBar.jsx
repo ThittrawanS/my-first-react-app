@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, Menu, RotateCcw, User } from "lucide-react"
+import { Bell, ChevronDown, LogOut, Menu, RotateCcw, User } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   DropdownMenu,
@@ -9,6 +9,54 @@ import {
 import { UserAvatar } from "@/components/UserAvatar"
 import { logoutUser } from "@/lib/authStorage"
 import { useAuthUser } from "@/lib/useAuthUser"
+
+// รายการแจ้งเตือนตัวอย่าง สำหรับกดดูจาก Navbar
+const notifications = [
+  {
+    id: 1,
+    name: "Thompson P.",
+    text: "Published new article.",
+    time: "2 hours ago",
+  },
+  {
+    id: 2,
+    name: "Jacob Lash",
+    text: "Comment on the article you have commented on.",
+    time: "12 September 2024 at 18:30",
+  },
+]
+
+function NotificationBell({ widthClass }) {
+  return (
+    <DropdownMenu>
+      {/* กดกระดิ่งแล้วเปิดรายการแจ้งเตือน */}
+      <DropdownMenuTrigger
+        aria-label="Open notifications"
+        className="relative text-ink"
+      >
+        <Bell className="size-5" />
+        {/* จุดแดง บอกว่ามีแจ้งเตือนใหม่ */}
+        <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className={`${widthClass} p-3`}>
+        {notifications.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-start gap-3 border-b border-stone/10 px-2 py-3 last:border-b-0"
+          >
+            <UserAvatar name={item.name} className="size-8" />
+            <div>
+              <p className="text-sm text-ink">
+                <span className="font-medium">{item.name}</span> {item.text}
+              </p>
+              <p className="mt-1 text-xs text-orange-500">{item.time}</p>
+            </div>
+          </div>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 export function NavBar() {
   const user = useAuthUser()
@@ -30,6 +78,7 @@ export function NavBar() {
         {user ? (
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-3 lg:flex">
+              <NotificationBell widthClass="w-80" />
               <DropdownMenu>
                 <DropdownMenuTrigger className="flex items-center gap-2 text-sm text-ink">
                   <UserAvatar src={user.profileImage} name={user.name} className="size-8" />
@@ -60,6 +109,7 @@ export function NavBar() {
             <div className="flex items-center gap-3 lg:hidden">
               <UserAvatar src={user.profileImage} name={user.name} className="size-8" />
               <span className="max-w-28 truncate text-sm text-ink">{user.name}</span>
+              <NotificationBell widthClass="w-72" />
             </div>
 
             <DropdownMenu>

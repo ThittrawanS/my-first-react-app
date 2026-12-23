@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import ReactMarkdown from "react-markdown"
+import { useNavigate } from "react-router-dom"
 import { Copy, Facebook, Linkedin, SmilePlus, Twitter, X } from "lucide-react"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -10,22 +11,40 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { toast } from "sonner"
+import { UserAvatar } from "@/components/UserAvatar"
+import {
+  addComment,
+  getComments,
+  getLikedEmails,
+  toggleLike,
+} from "@/lib/commentStorage"
 import { formatPostDate } from "@/lib/formatPostDate"
 import { getPostImagePosition } from "@/lib/getPostImagePosition"
+import { useAuthUser } from "@/lib/useAuthUser"
 
 const authorImage =
   "https://res.cloudinary.com/dcbpjtd1r/image/upload/v1728449784/my-blog-post/xgfy0xnvyemkklcqodkg.jpg"
 
-// งานนี้ยังไม่มีระบบ Login จริง จึงสมมติว่ายังไม่ได้เข้าสู่ระบบ
-const isLoggedIn = false
-
 export function ViewPost({ post }) {
+  const user = useAuthUser()
+  const navigate = useNavigate()
   const [comment, setComment] = useState("")
+  const [commentError, setCommentError] = useState("")
   // เปิด Alert Dialog เมื่อยังไม่ Login แล้วกดไลค์หรือส่งคอมเมนต์
   const [showLoginDialog, setShowLoginDialog] = useState(false)
+  const [comments, setComments] = useState(() => getComments(post.id))
+  const [likedEmails, setLikedEmails] = useState(() => getLikedEmails(post.id))
+
+  useEffect(() => {
+    // โหลดคอมเมนต์และไลค์ของโพสต์นี้ใหม่ทุกครั้งที่เปลี่ยนหน้า
+    setComments(getComments(post.id))
+    setLikedEmails(getLikedEmails(post.id))
+    setComment("")
+    setCommentError("")
+  }, [post.id])
 
   function requireLogin() {
-    if (!isLoggedIn) {
+    if (!user) {
       setShowLoginDialog(true)
       return true
     }
@@ -33,11 +52,39 @@ export function ViewPost({ post }) {
   }
 
   function handleLike() {
-    requireLogin()
+    if (requireLogin()) {
+      return
+    }
+
+    // สมาชิกที่ login แล้ว กดไลค์หรือยกเลิกไลค์ได้
+    setLikedEmails(toggleLike(post.id, user.email))
   }
 
   function handleSendComment() {
-    requireLogin()
+    if (requireLogin()) {
+      return
+    }
+
+    if (!comment.trim()) {
+      setCommentError("Please fill out this field")
+      return
+    }
+
+    // บันทึกคอมเมนต์ของสมาชิก แล้วโชว์ในรายการด้านล่าง
+    const nextComments = addComment(post.id, {
+      id: Date.now(),
+      name: user.name,
+      email: user.email,
+      profileImage: user.profileImage || "",
+      text: comment.trim(),
+      date: new Date().toISOString(),
+    })
+    setComments(nextComments)
+    setComment("")
+    setCommentError("")
+    toast.success("Comment Posted!", {
+      description: "Your comment has been successfully added to this post.",
+    })
   }
 
   async function handleCopyLink() {
@@ -88,7 +135,7 @@ export function ViewPost({ post }) {
               className="inline-flex items-center justify-center gap-2 rounded-full border border-ink bg-white px-5 py-3 text-sm font-medium"
             >
               <SmilePlus className="size-5" />
-              {post.likes}
+              {post.likes + likedEmails.length}
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -134,10 +181,20 @@ export function ViewPost({ post }) {
             <h2 className="text-xl font-semibold text-ink">Comment</h2>
             <Textarea
               value={comment}
-              onChange={(event) => setComment(event.target.value)}
+              onChange={(event) => {
+                setComment(event.target.value)
+                setCommentError("")
+              }}
+              onFocus={() => {
+                // ถ้ายังไม่ login แล้วคลิกช่องคอมเมนต์ ให้ขึ้นกล่องให้สมัครหรือเข้าสู่ระบบ
+                requireLogin()
+              }}
               placeholder="What are your thoughts?"
               className="mt-4 min-h-28 rounded-xl bg-white"
             />
+            {commentError && (
+              <p className="mt-1 text-xs text-red-500">{commentError}</p>
+            )}
             <div className="mt-4 flex justify-end">
               <button
                 type="button"
@@ -146,6 +203,21 @@ export function ViewPost({ post }) {
               >
                 Send
               </button>
+            </div>
+            <div className="mt-8 space-y-6">
+              {comments.map((item) => (
+                <div key={item.id} className="flex items-start gap-3">
+                  <UserAvatar
+                    src={item.profileImage}
+                    name={item.name}
+                    className="size-10"
+                  />
+                  <div>
+                    <p className="font-semibold text-ink">{item.name}</p>
+                    <p className="mt-1 text-sm leading-6 text-stone">{item.text}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -184,14 +256,21 @@ export function ViewPost({ post }) {
           <AlertDialogTitle className="text-center text-2xl font-semibold text-ink">
             Create an account to continue
           </AlertDialogTitle>
-          <AlertDialogAction className="mx-auto mt-2 h-11 rounded-full bg-ink px-6 text-white hover:bg-ink/90">
+          <AlertDialogAction
+            className="mx-auto mt-2 h-11 rounded-full bg-ink px-6 text-white hover:bg-ink/90"
+            onClick={() => navigate("/signup")}
+          >
             Create account
           </AlertDialogAction>
           <p className="text-sm text-stone">
             Already have an account?{" "}
-            <AlertDialogCancel className="inline h-auto border-0 bg-transparent p-0 font-semibold text-ink underline hover:bg-transparent">
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="font-semibold text-ink underline"
+            >
               Log in
-            </AlertDialogCancel>
+            </button>
           </p>
         </AlertDialogContent>
       </AlertDialog>
