@@ -9,6 +9,7 @@ import {
   AlertDialogContent,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { toast } from "sonner"
 import { formatPostDate } from "@/lib/formatPostDate"
 import { getPostImagePosition } from "@/lib/getPostImagePosition"
 
@@ -20,7 +21,6 @@ const isLoggedIn = false
 
 export function ViewPost({ post }) {
   const [comment, setComment] = useState("")
-  const [copied, setCopied] = useState(false)
   // เปิด Alert Dialog เมื่อยังไม่ Login แล้วกดไลค์หรือส่งคอมเมนต์
   const [showLoginDialog, setShowLoginDialog] = useState(false)
 
@@ -44,7 +44,10 @@ export function ViewPost({ post }) {
     try {
       // คัดลอกลิงก์หน้านี้ไปไว้ในคลิปบอร์ด
       await navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
+      // แจ้งผู้ใช้ด้วย Sonner ว่าคัดลอกลิงก์แล้ว
+      toast.success("Copied!", {
+        description: "This article has been copied to your clipboard.",
+      })
     } catch (error) {
       console.error("Error copying link:", error)
     }
@@ -95,7 +98,7 @@ export function ViewPost({ post }) {
                 className="inline-flex items-center gap-2 rounded-full border border-ink bg-white px-5 py-3 text-sm font-medium"
               >
                 <Copy className="size-4" />
-                {copied ? "Copied!" : "Copy"}
+                Copy
               </button>
               <a
                 href={`https://www.facebook.com/share.php?u=${shareUrl}`}
@@ -116,7 +119,7 @@ export function ViewPost({ post }) {
                 <Linkedin className="size-4" />
               </a>
               <a
-                href={`https://twitter.com/intent/tweet?url=${shareUrl}`}
+                href={`https://www.twitter.com/share?url=${shareUrl}`}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Share on Twitter"

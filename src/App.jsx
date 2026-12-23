@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { Toaster } from "@/components/ui/sonner"
 import HomePage from "./page/HomePage"
 import NotFoundPage from "./page/NotFoundPage"
 import ViewPostPage from "./page/ViewPostPage"
@@ -14,6 +15,8 @@ function App() {
         {/* ถ้าไม่ตรงกับ route ด้านบน ให้ไปหน้า Not Found */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      {/* กล่องแจ้งเตือน เช่น ตอนคัดลอกลิงก์สำเร็จ */}
+      <Toaster />
     </BrowserRouter>
   )
 }
